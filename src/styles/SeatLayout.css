@@ -1,0 +1,31 @@
+.seat-grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.seat{
+    width:55px;
+    height:55px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    border:1px solid #ccc;
+}
+
+.available{
+    background:#d4edda;
+}
+
+.booked{
+    background:#f8d7da;
+    cursor:not-allowed;
+}
+
+.selected{
+    background:#0d6efd !important;
+    color:#fff;
+}

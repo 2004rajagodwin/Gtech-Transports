@@ -1,0 +1,93 @@
+body{
+    background:#f4f6f9;
+}
+
+.operator-navbar{
+
+    height:65px;
+
+    position:fixed;
+
+    left:0;
+
+    right:0;
+
+    top:0;
+
+    z-index:999;
+
+}
+
+.operator-wrapper{
+
+    display:flex;
+
+}
+
+.operator-sidebar{
+
+    width:240px;
+
+    background:#212529;
+
+    position:fixed;
+
+    top:65px;
+
+    left:0;
+
+    bottom:0;
+
+    overflow-y:auto;
+
+}
+
+.sidebar-link{
+
+    display:block;
+
+    color:#fff;
+
+    text-decoration:none;
+
+    padding:15px 25px;
+
+    transition:.3s;
+
+}
+
+.sidebar-link:hover{
+
+    background:#198754;
+
+    color:#fff;
+
+}
+
+.sidebar-link.active{
+
+    background:#198754;
+
+}
+
+.operator-content{
+
+    margin-left:240px;
+
+    margin-top:65px;
+
+    width:100%;
+
+    padding:30px;
+
+}
+
+.card{
+
+    border:none;
+
+    border-radius:10px;
+
+    box-shadow:0 3px 10px rgba(0,0,0,.1);
+
+}
