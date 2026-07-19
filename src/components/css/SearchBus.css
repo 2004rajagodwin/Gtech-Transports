@@ -1,0 +1,438 @@
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap");
+
+/* ------------------------------------------------------------------ */
+/* Tokens                                                              */
+/* ------------------------------------------------------------------ */
+.sb-hero {
+  --sb-night: #0c1220;
+  --sb-dusk: #3a2b52;
+  --sb-sunset: #e08a4a;
+  --sb-sunset-soft: #f2b06b;
+  --sb-purple: #2856e0;
+  --sb-purple-dark: #0e1c4d;
+  --sb-purple-soft: #e8edfd;
+  --sb-purple-soft-hover: #d6e0fb;
+  --sb-cream: #f6f3ee;
+  --sb-ink: #1c1730;
+  --sb-glass: rgba(12, 10, 22, 0.42);
+
+  --sb-font-display: "Sora", "Segoe UI", sans-serif;
+  --sb-font-body: "Inter", "Segoe UI", sans-serif;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 480px;
+  padding: 3rem 6vw 6rem;
+  font-family: var(--sb-font-body);
+  color: var(--sb-cream);
+  background:
+    radial-gradient(120% 90% at 78% 15%, var(--sb-sunset-soft) 0%, var(--sb-sunset) 22%, transparent 55%),
+    linear-gradient(180deg, var(--sb-night) 0%, var(--sb-dusk) 55%, #17101f 100%);
+}
+
+/* faint mountain silhouette + road, purely decorative */
+.sb-hero::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 42%;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 100%),
+    repeating-linear-gradient(
+      100deg,
+      rgba(20, 14, 28, 0.9) 0px,
+      rgba(20, 14, 28, 0.9) 140px,
+      rgba(35, 24, 46, 0.9) 140px,
+      rgba(35, 24, 46, 0.9) 280px
+    );
+  clip-path: polygon(0 40%, 15% 25%, 32% 45%, 50% 15%, 68% 38%, 85% 20%, 100% 42%, 100% 100%, 0 100%);
+  z-index: 0;
+}
+
+.sb-hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.35) 100%);
+  z-index: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Brand + headline                                                     */
+/* ------------------------------------------------------------------ */
+.sb-hero__content {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+}
+
+.sb-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+  font-family: var(--sb-font-display);
+}
+
+.sb-brand__name {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sb-cream);
+}
+
+.sb-brand__badge {
+  font-size: 1.15rem;
+  font-weight: 700;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sb-sunset-soft), var(--sb-sunset));
+  color: var(--sb-ink);
+}
+
+.sb-headline {
+  font-family: var(--sb-font-display);
+  font-size: clamp(1.9rem, 4vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 2.25rem;
+  max-width: 20ch;
+}
+
+.sb-headline__accent {
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--sb-sunset-soft), var(--sb-sunset));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sb-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.sb-perk {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  background: var(--sb-glass);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
+}
+
+.sb-perk__icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+  color: var(--sb-sunset-soft);
+}
+
+/* ------------------------------------------------------------------ */
+/* Search bar                                                           */
+/* ------------------------------------------------------------------ */
+.sb-searchbar {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: min(1100px, 92vw);
+    padding: 24px 29px;
+  border-radius: 1.4rem;
+  background: var(--sb-cream);
+  box-shadow: 0 22px 45px -18px rgba(12, 10, 22, 0.55);
+  transform: translate(-50%, 50%);
+}
+
+.sb-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.9rem;
+}
+
+.sb-field:not(:last-of-type)::after {
+  content: "";
+  position: absolute;
+  right: -0.5rem;
+  top: 15%;
+  bottom: 15%;
+  width: 1px;
+  background: rgba(28, 23, 48, 0.12);
+}
+
+.sb-field__icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--sb-purple);
+  flex-shrink: 0;
+}
+
+.sb-field__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sb-field__label {
+    font-size: 12px;
+    margin-bottom: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: rgba(28, 23, 48, 0.55);
+}
+
+.sb-field__input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--sb-font-body);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--sb-ink);
+  padding: 0.1rem 0;
+  width: 100%;
+}
+
+.sb-field__input::placeholder {
+  color: rgba(28, 23, 48, 0.35);
+  font-weight: 500;
+}
+
+/* native date input: keep it clickable but visually hide in favor of sb-field__display */
+.sb-field--date {
+  position: relative;
+}
+
+.sb-field__input--date {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sb-field__display {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--sb-ink);
+  pointer-events: none;
+}
+
+.sb-field:focus-within {
+  background: var(--sb-purple-soft);
+}
+
+/* suggestions dropdown */
+.sb-suggestions {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 0;
+  right: -1rem;
+  z-index: 20;
+  max-height: 260px;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 0.75rem;
+  box-shadow: 0 16px 32px -12px rgba(28, 23, 48, 0.35);
+  padding: 0.4rem;
+}
+
+.sb-suggestions__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border: none;
+  background: transparent;
+  border-radius: 0.5rem;
+  font-family: var(--sb-font-body);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--sb-ink);
+  cursor: pointer;
+}
+
+.sb-suggestions__item:hover,
+.sb-suggestions__item:focus-visible {
+  background: var(--sb-purple-soft);
+}
+
+/* swap button */
+.sb-swap {
+  flex-shrink: 0;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 1px solid rgba(28, 23, 48, 0.12);
+  background: var(--sb-purple-soft);
+  color: var(--sb-purple);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.sb-swap:hover {
+  background: var(--sb-purple-soft-hover);
+}
+
+.sb-swap:active {
+  transform: rotate(180deg);
+}
+
+/* quick date toggle */
+.sb-quickdates {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.sb-quickdate {
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 23, 48, 0.12);
+  background: #f1eee8;
+  color: rgba(28, 23, 48, 0.65);
+  font-family: var(--sb-font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sb-quickdate.is-active {
+  background: var(--sb-purple-soft);
+  color: var(--sb-purple);
+}
+
+.sb-quickdate:hover {
+  background: #e6e2da;
+}
+
+.sb-quickdate.is-active:hover {
+  background: var(--sb-purple-soft-hover);
+}
+
+/* submit */
+.sb-submit {
+  flex-shrink: 0;
+  padding: 0.85rem 1.9rem;
+  border: none;
+  border-radius: 0.9rem;
+  background: linear-gradient(90deg, var(--sb-purple), var(--sb-purple-dark));
+  color: #fff;
+  font-family: var(--sb-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.sb-submit:hover {
+  filter: brightness(1.08);
+}
+
+.sb-submit:active {
+  transform: scale(0.98);
+}
+
+/* focus visibility for accessibility */
+.sb-field__input:focus-visible,
+.sb-swap:focus-visible,
+.sb-quickdate:focus-visible,
+.sb-submit:focus-visible {
+  outline: 2px solid var(--sb-purple);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                           */
+/* ------------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .sb-searchbar {
+    flex-wrap: wrap;
+    border-radius: 1.2rem;
+  }
+
+  .sb-field {
+    flex: 1 1 40%;
+  }
+
+  .sb-field:not(:last-of-type)::after {
+    display: none;
+  }
+
+  .sb-swap {
+    order: 5;
+  }
+
+  .sb-quickdates {
+    order: 6;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .sb-submit {
+    order: 7;
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .sb-hero {
+    padding: 2rem 5vw 8rem;
+    min-height: auto;
+  }
+
+  .sb-brand__name {
+    font-size: 1.6rem;
+  }
+
+  .sb-headline {
+    font-size: 1.6rem;
+    max-width: none;
+  }
+
+  .sb-perks {
+    gap: 0.6rem;
+  }
+
+  .sb-perk {
+    font-size: 0.78rem;
+    padding: 0.55rem 0.8rem;
+  }
+
+  .sb-searchbar {
+    padding: 0.75rem;
+  }
+
+  .sb-field {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-swap,
+  .sb-submit {
+    transition: none;
+  }
+}
