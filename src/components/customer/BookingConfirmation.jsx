@@ -105,7 +105,15 @@ const BookingConfirmation = () => {
 
                                 </td>
                             </tr>
+<tr>
+    <th>Boarding Point</th>
+    <td>{booking.boardingPoint}</td>
+</tr>
 
+<tr>
+    <th>Dropping Point</th>
+    <td>{booking.dropPoint}</td>
+</tr>
                             <tr>
 
                                 <th>Seats</th>

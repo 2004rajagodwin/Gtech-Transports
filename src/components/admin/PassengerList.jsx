@@ -3,46 +3,69 @@ import api from "../../api/axiosConfig";
 
 const PassengerList = () => {
 
+  const today = new Date().toISOString().split("T")[0];
+
   const [passengers, setPassengers] = useState([]);
   const [filtered, setFiltered] = useState([]);
+  const [buses, setBuses] = useState([]);
+
   const [search, setSearch] = useState("");
+  const [bookingDate, setBookingDate] = useState(today);
+  const [selectedBus, setSelectedBus] = useState("");
+
+  useEffect(() => {
+    loadBusList();
+  }, []);
 
   useEffect(() => {
     loadPassengers();
-  }, []);
+  }, [bookingDate, selectedBus]);
 
   useEffect(() => {
 
     const keyword = search.toLowerCase();
 
     setFiltered(
-
-      passengers.filter((p) =>
-
-        p.passengerName?.toLowerCase().includes(keyword) ||
-
-        p.phone?.toLowerCase().includes(keyword) ||
-
-        p.busNumber?.toLowerCase().includes(keyword) ||
-
-        p.source?.toLowerCase().includes(keyword) ||
-
-        p.destination?.toLowerCase().includes(keyword)
-
+      passengers.filter(
+        (p) =>
+          p.passengerName?.toLowerCase().includes(keyword) ||
+          p.phone?.toLowerCase().includes(keyword) ||
+          p.busNumber?.toLowerCase().includes(keyword) ||
+          p.source?.toLowerCase().includes(keyword) ||
+          p.destination?.toLowerCase().includes(keyword)
       )
-
     );
 
   }, [search, passengers]);
+
+  const loadBusList = async () => {
+
+    try {
+
+      const res = await api.get("/buses");
+
+      setBuses(res.data);
+
+    } catch (err) {
+
+      console.error(err);
+
+    }
+
+  };
 
   const loadPassengers = async () => {
 
     try {
 
-      const res = await api.get("/booking/admin/bookings");
+      const res = await api.get("/booking/admin/bookings/filter", {
+        params: {
+          date: bookingDate,
+          bus: selectedBus,
+        },
+      });
 
       setPassengers(res.data);
-
       setFiltered(res.data);
 
     } catch (err) {
@@ -55,22 +78,68 @@ const PassengerList = () => {
 
   };
 
+  const resetFilter = () => {
+
+    setBookingDate(today);
+    setSelectedBus("");
+    setSearch("");
+
+  };
+
   return (
 
     <div>
 
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
 
         <h2>Passenger List</h2>
 
-        <input
-          type="text"
-          className="form-control"
-          placeholder="Search Passenger..."
-          style={{ width: "300px" }}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="d-flex gap-2 flex-wrap">
+
+          <input
+            type="date"
+            className="form-control"
+            value={bookingDate}
+            onChange={(e) => setBookingDate(e.target.value)}
+          />
+
+          <select
+            className="form-select"
+            value={selectedBus}
+            onChange={(e) => setSelectedBus(e.target.value)}
+          >
+
+            <option value="">All Buses</option>
+
+            {buses.map((bus) => (
+
+              <option
+                key={bus.id}
+                value={bus.busNumber}
+              >
+                {bus.busNumber}
+              </option>
+
+            ))}
+
+          </select>
+
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Search Passenger..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+
+          <button
+            className="btn btn-secondary"
+            onClick={resetFilter}
+          >
+            Reset
+          </button>
+
+        </div>
 
       </div>
 
@@ -87,21 +156,13 @@ const PassengerList = () => {
                 <tr>
 
                   <th>#</th>
-
                   <th>Passenger</th>
-
                   <th>Phone</th>
-
                   <th>Bus</th>
-
                   <th>Route</th>
-
                   <th>Seats</th>
-
                   <th>Amount</th>
-
                   <th>Status</th>
-
                   <th>Booking Time</th>
 
                 </tr>
@@ -114,10 +175,7 @@ const PassengerList = () => {
 
                   <tr>
 
-                    <td
-                      colSpan="9"
-                      className="text-center"
-                    >
+                    <td colSpan="9" className="text-center">
                       No passengers found
                     </td>
 
@@ -174,9 +232,7 @@ const PassengerList = () => {
                       <td>
 
                         {item.bookingTime
-                          ? new Date(
-                              item.bookingTime
-                            ).toLocaleString("en-IN")
+                          ? new Date(item.bookingTime).toLocaleString("en-IN")
                           : "-"}
 
                       </td>

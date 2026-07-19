@@ -26,6 +26,9 @@ import ManageBuses from "./components/operator/ManageBuses";
 import ManageSchedules from "./components/operator/ManageSchedules";
 import PassengerList from "./components/operator/PassengerList";
 
+import OperatorBoardingPoints from "./components/operator/OperatorBoardingPoints";
+import OperatorDroppingPoints from "./components/operator/OperatorDroppingPoints";
+
 // ================= Admin =================
 import AdminLayout from "./components/admin/AdminLayout";
 import Dashboard from "./components/admin/Dashboard";
@@ -157,6 +160,28 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          <Route
+  path="/operator/boarding-points"
+  element={
+    <ProtectedRoute role="OPERATOR">
+      <OperatorLayout>
+        <OperatorBoardingPoints />
+      </OperatorLayout>
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/operator/dropping-points"
+  element={
+    <ProtectedRoute role="OPERATOR">
+      <OperatorLayout>
+        <OperatorDroppingPoints />
+      </OperatorLayout>
+    </ProtectedRoute>
+  }
+/>
 
           {/* ================= Admin ================= */}
 

@@ -37,7 +37,19 @@ const OperatorSidebar = () => {
       >
         Passengers
       </NavLink>
+<NavLink
+  to="/operator/boarding-points"
+  className="sidebar-link"
+>
+  Boarding Points
+</NavLink>
 
+<NavLink
+  to="/operator/dropping-points"
+  className="sidebar-link"
+>
+  Dropping Points
+</NavLink>
     </div>
 
   );

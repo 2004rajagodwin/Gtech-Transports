@@ -28,24 +28,83 @@
               <h4>GT Travels - E-Ticket</h4>
             </div>
             <div className="card-body">
-              <p><strong>Booking ID:</strong> {booking.bookingId}</p>
-              <p><strong>Passenger:</strong> {booking.passengerName}</p>
-              <p><strong>Bus:</strong> {booking.busNumber} ({booking.busType})</p>
-              <p><strong>Route:</strong> {booking.source} → {booking.destination}</p>
-              <p><strong>Date:</strong> {booking.journeyDate}</p>
-              <p><strong>Seats:</strong> {booking.seats.join(', ')}</p>
-              <p><strong>Fare:</strong> ₹{booking.totalAmount}</p>
+
+<p><strong>Booking ID:</strong> {booking.bookingId}</p>
+
+<p><strong>Passenger:</strong> {booking.passengerName}</p>
+
+<p><strong>Email:</strong> {booking.passengerEmail}</p>
+
+<p>
+  <strong>Bus:</strong> {booking.busNumber} ({booking.busType})
+</p>
+
+
+        <p><strong>Route:</strong> {booking.source} → {booking.destination}</p>
+
+<p>
+  <strong>Boarding Point:</strong>{" "}
+  {booking.boardingPoint}
+</p>
+
+<p>
+  <strong>Dropping Point:</strong>{" "}
+  {booking.dropPoint}
+</p>
+
+<p>
+  <strong>Departure:</strong>{" "}
+  {booking.departureTime?.replace("T", " ")}
+</p>
+
+<p>
+  <strong>Arrival:</strong>{" "}
+  {booking.arrivalTime?.replace("T", " ")}
+</p>
+
+<p>
+  <strong>Seats:</strong>{" "}
+  {booking.seats.join(", ")}
+</p>
+
+<p>
+  <strong>Fare:</strong> ₹{booking.totalAmount}
+</p>
+
+<p>
+  <strong>Status:</strong>{" "}
+  <span className="badge bg-success">
+    {booking.status}
+  </span>
+</p>
+
+<p>
+  <strong>Booking Time:</strong>{" "}
+  {booking.bookingTime?.replace("T", " ")}
+</p>
               <div className="text-center mt-3">
-              <QRCodeCanvas
-    value={booking.bookingId}
-    size={128}
-    level="H"
-    includeMargin={true}
-  />
+<QRCodeCanvas
+  value={JSON.stringify({
+    bookingId: booking.bookingId,
+    passenger: booking.passengerName,
+    bus: booking.busNumber,
+    seats: booking.seats,
+    boarding: booking.boardingPoint,
+    dropping: booking.dropPoint
+  })}
+  size={130}
+  level="H"
+  includeMargin
+/>
               </div>
             </div>
             <div className="card-footer text-muted">
-              <button className="btn btn-outline-secondary" onClick={() => window.print()}>Print</button>
+            <button
+  className="btn btn-primary"
+  onClick={() => window.print()}
+>
+  🖨 Print Ticket
+</button>
             </div>
           </div>
         </div>
