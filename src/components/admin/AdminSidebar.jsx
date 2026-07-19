@@ -27,6 +27,16 @@ const AdminSidebar = () => {
       <NavLink to="/admin/schedules">
         Schedule Management
       </NavLink>
+
+
+<NavLink to="/admin/boarding-points">
+  Boarding Points
+</NavLink>
+
+<NavLink to="/admin/dropping-points">
+  Dropping Points
+</NavLink>
+
       <NavLink to="/admin/passengers">
   Passenger List
 </NavLink>

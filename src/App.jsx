@@ -35,77 +35,46 @@ import Reports from "./components/admin/Reports";
 import BusManagement from "./components/admin/BusManagement";
 import RouteManagement from "./components/admin/RouteManagement";
 import ScheduleManagement from "./components/admin/ScheduleManagement";
+import BoardingManagement from "./components/admin/BoardingManagement";
+import DroppingManagement from "./components/admin/DroppingManagement";
 import AdminPassengerList from "./components/admin/PassengerList";
 
 function App() {
-
-
   const location = useLocation();
 
-const hideNavbar = [
-  "/login",
-  "/admin/login", 
-  "/operator/login",
-].includes(location.pathname)
-|| location.pathname.startsWith("/admin")
-|| location.pathname.startsWith("/operator");
+  const hideNavbar =
+    ["/login", "/admin/login", "/operator/login"].includes(location.pathname) ||
+    location.pathname.startsWith("/admin") ||
+    location.pathname.startsWith("/operator");
   return (
     <>
-    {!hideNavbar && <Navbar />}
+      {!hideNavbar && <Navbar />}
 
       <div className="container-fluid p-0">
         <Routes>
-
           {/* ================= Default ================= */}
 
-          <Route
-            path="/"
-            element={<Navigate to="/search" replace />}
-          />
+          <Route path="/" element={<Navigate to="/search" replace />} />
 
           {/* ================= Authentication ================= */}
 
-          <Route
-            path="/login"
-            element={<CustomerLogin />}
-          />
+          <Route path="/login" element={<CustomerLogin />} />
 
-          <Route
-            path="/admin/login"
-            element={<AdminLogin />}
-          />
+          <Route path="/admin/login" element={<AdminLogin />} />
 
-          <Route
-            path="/operator/login"
-            element={<OperatorLogin />}
-          />
+          <Route path="/operator/login" element={<OperatorLogin />} />
 
-          <Route
-            path="/register"
-            element={<Register />}
-          />
+          <Route path="/register" element={<Register />} />
 
-          <Route
-            path="/forgot-password"
-            element={<ForgotPassword />}
-          />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
 
           {/* ================= Customer ================= */}
 
-          <Route
-            path="/search"
-            element={<SearchBus />}
-          />
+          <Route path="/search" element={<SearchBus />} />
 
-          <Route
-            path="/bus-list"
-            element={<BusList />}
-          />
+          <Route path="/bus-list" element={<BusList />} />
 
-          <Route
-            path="/select-seats/:scheduleId"
-            element={<SeatLayout />}
-          />
+          <Route path="/select-seats/:scheduleId" element={<SeatLayout />} />
 
           <Route
             path="/payment"
@@ -201,16 +170,16 @@ const hideNavbar = [
               </ProtectedRoute>
             }
           />
-<Route
-  path="/admin/passengers"
-  element={
-    <ProtectedRoute role="ADMIN">
-      <AdminLayout>
-        <AdminPassengerList />
-      </AdminLayout>
-    </ProtectedRoute>
-  }
-/>
+          <Route
+            path="/admin/passengers"
+            element={
+              <ProtectedRoute role="ADMIN">
+                <AdminLayout>
+                  <AdminPassengerList />
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/admin/users"
@@ -268,6 +237,28 @@ const hideNavbar = [
           />
 
           <Route
+            path="/admin/boarding-points"
+            element={
+              <ProtectedRoute role="ADMIN">
+                <AdminLayout>
+                  <BoardingManagement />
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/dropping-points"
+            element={
+              <ProtectedRoute role="ADMIN">
+                <AdminLayout>
+                  <DroppingManagement />
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/admin/reports"
             element={
               <ProtectedRoute role="ADMIN">
@@ -289,7 +280,6 @@ const hideNavbar = [
               </div>
             }
           />
-
         </Routes>
       </div>
     </>
