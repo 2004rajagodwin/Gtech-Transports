@@ -112,6 +112,21 @@ const SearchBus = () => {
     );
   };
 
+  // Selecting a suggestion must happen on mousedown (before the input blurs),
+  // and we must preventDefault so the input never actually loses focus/blur
+  // in the process. This removes the race with the onBlur+setTimeout hide logic.
+  const selectSource = (city) => (e) => {
+    e.preventDefault();
+    setSource(city);
+    setShowSource(false);
+  };
+
+  const selectDestination = (city) => (e) => {
+    e.preventDefault();
+    setDestination(city);
+    setShowDestination(false);
+  };
+
   return (
     <section className="sb-hero">
       <div className="sb-hero__scrim" />
@@ -174,10 +189,7 @@ const SearchBus = () => {
                   type="button"
                   key={city}
                   className="sb-suggestions__item"
-                  onClick={() => {
-                    setSource(city);
-                    setShowSource(false);
-                  }}
+                  onMouseDown={selectSource(city)}
                 >
                   {city}
                 </button>
@@ -223,10 +235,7 @@ const SearchBus = () => {
                   type="button"
                   key={city}
                   className="sb-suggestions__item"
-                  onClick={() => {
-                    setDestination(city);
-                    setShowDestination(false);
-                  }}
+                  onMouseDown={selectDestination(city)}
                 >
                   {city}
                 </button>

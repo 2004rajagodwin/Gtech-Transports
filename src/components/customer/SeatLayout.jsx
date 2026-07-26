@@ -1,9 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { Container, Row, Col } from "react-bootstrap";
+import {
+  Bus,
+  MapPin,
+  Clock,
+  IndianRupee,
+  Armchair,
+  AlertCircle,
+} from "lucide-react";
 import api from "../../api/axiosConfig";
 import { useAuth } from "../../context/AuthContext";
 import LoadingSpinner from "../common/LoadingSpinner";
-import "../../styles/SeatLayout.css";
+
+import "../css/SeatLayout.css";
 
 const SeatLayout = () => {
   const { scheduleId } = useParams();
@@ -22,6 +32,7 @@ const SeatLayout = () => {
 
   const [boardingPointId, setBoardingPointId] = useState("");
   const [droppingPointId, setDroppingPointId] = useState("");
+  const [activeTab, setActiveTab] = useState("boarding");
 
   // Load Seat Layout
   useEffect(() => {
@@ -71,7 +82,7 @@ const SeatLayout = () => {
     }
 
     setSelectedSeats(updated);
-
+    setError("");
     localStorage.setItem("selectedSeats", JSON.stringify(updated));
   };
 
@@ -83,7 +94,6 @@ const SeatLayout = () => {
       return;
     }
 
-    // Login required only before payment
     if (!isAuthenticated) {
       navigate("/login", {
         state: {
@@ -119,177 +129,323 @@ const SeatLayout = () => {
     }
   };
 
+  const getSeatStatusClass = (seat) => {
+    if (selectedSeats.includes(seat.seatId)) return "sl-seat--selected";
+
+    switch (String(seat.status).toUpperCase()) {
+      case "AVAILABLE":
+        return "sl-seat--available";
+      case "MALE":
+        return "sl-seat--male";
+      case "FEMALE":
+        return "sl-seat--female";
+      case "BOOKED":
+      case "SOLD":
+      case "UNAVAILABLE":
+        return "sl-seat--booked";
+      default:
+        return "sl-seat--booked";
+    }
+  };
+
+  const chunkPairs = (arr) => {
+    const rows = [];
+    for (let i = 0; i < arr.length; i += 2) {
+      rows.push(arr.slice(i, i + 2));
+    }
+    return rows;
+  };
+
+  const leftSeats = useMemo(
+    () =>
+      bus?.seats?.filter((s) => s.bookable && s.seatNumber.startsWith("L")) ||
+      [],
+    [bus],
+  );
+
+  const rightSeats = useMemo(
+    () =>
+      bus?.seats?.filter((s) => s.bookable && s.seatNumber.startsWith("R")) ||
+      [],
+    [bus],
+  );
+
+  const leftRows = useMemo(() => chunkPairs(leftSeats), [leftSeats]);
+  const rightRows = useMemo(() => chunkPairs(rightSeats), [rightSeats]);
+  const rowCount = Math.max(leftRows.length, rightRows.length);
+
+  const centerSeats = useMemo(
+    () => bus?.seats?.filter((s) => !s.bookable) || [],
+    [bus],
+  );
+
+  const selectedSeatNumbers = useMemo(
+    () =>
+      bus?.seats
+        ?.filter((seat) => selectedSeats.includes(seat.seatId))
+        .map((seat) => seat.seatNumber) || [],
+    [bus, selectedSeats],
+  );
+
+  const totalFare = selectedSeats.length * (bus?.fare || 0);
+
+  const renderSeat = (seat) => (
+    <button
+      type="button"
+      key={seat.seatId}
+      className={`sl-seat ${getSeatStatusClass(seat)}`}
+      onClick={() => toggleSeat(seat)}
+      disabled={seat.status !== "AVAILABLE" && !selectedSeats.includes(seat.seatId)}
+      aria-label={`Seat ${seat.seatNumber}`}
+    >
+      {seat.seatNumber}
+    </button>
+  );
+
+  const renderPointList = (points, selectedId, onSelect) => {
+    if (!points.length) {
+      return <p className="sl-points__empty">No points available for this route.</p>;
+    }
+
+    return (
+      <ul className="sl-points__list">
+        {points.map((point) => (
+          <li key={point.id}>
+            <label
+              className={`sl-points__item ${
+                String(selectedId) === String(point.id) ? "is-selected" : ""
+              }`}
+            >
+              <input
+                type="radio"
+                name="sl-point"
+                checked={String(selectedId) === String(point.id)}
+                onChange={() => onSelect(String(point.id))}
+              />
+              <span className="sl-points__radio" aria-hidden="true" />
+              <span className="sl-points__info">
+                <span className="sl-points__name">{point.pointName}</span>
+                {(point.address || point.landmark) && (
+                  <span className="sl-points__address">
+                    {point.address || point.landmark}
+                  </span>
+                )}
+              </span>
+              {point.time && <span className="sl-points__time">{point.time}</span>}
+            </label>
+          </li>
+        ))}
+      </ul>
+    );
+  };
+
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="container mt-4">
-      <div className="card shadow">
-        <div className="card-body">
-          <h3>{bus?.busNumber}</h3>
-
-          <p>
-            <strong>Bus Type :</strong> {bus?.busType}
-          </p>
-
-          <p>
-            <strong>Route :</strong> {bus?.source} → {bus?.destination}
-          </p>
-
-          <p>
-            <strong>Departure :</strong>{" "}
-            {bus?.departureTime?.replace("T", " ")}
-          </p>
-
-          <p>
-            <strong>Arrival :</strong>{" "}
-            {bus?.arrivalTime?.replace("T", " ")}
-          </p>
-
-          <p>
-            <strong>Fare :</strong> ₹{bus?.fare}
-          </p>
-        </div>
-      </div>
-
-      {error && (
-        <div className="alert alert-danger mt-3">
-          {error}
-        </div>
-      )}
-
-      <div className="row mt-4">
-        <div className="col-md-5">
-          <h5>Left Seats</h5>
-
-          <div className="seat-grid">
-            {bus?.seats
-              ?.filter(
-                (seat) =>
-                  seat.bookable &&
-                  seat.seatNumber.startsWith("L")
-              )
-              .map((seat) => (
-                <div
-                  key={seat.seatId}
-                  className={`seat ${seat.status.toLowerCase()} ${
-                    selectedSeats.includes(seat.seatId)
-                      ? "selected"
-                      : ""
-                  }`}
-                  onClick={() => toggleSeat(seat)}
-                >
-                  {seat.seatNumber}
+    <section className="sl-page">
+      <Container fluid="lg">
+        <Row>
+          <Col xs={12}>
+            <div className="sl-summary">
+              <div className="sl-summary__main">
+                <div className="sl-summary__operator">
+                  <Bus className="sl-summary__icon" size={18} strokeWidth={2} aria-hidden="true" />
+                  <span>{bus?.busNumber}</span>
+                  {bus?.busType && <span className="sl-summary__type">{bus.busType}</span>}
                 </div>
-              ))}
-          </div>
-        </div>
-
-        <div className="col-md-2"></div>
-
-        <div className="col-md-5">
-          <h5>Right Seats</h5>
-
-          <div className="seat-grid">
-            {bus?.seats
-              ?.filter(
-                (seat) =>
-                  seat.bookable &&
-                  seat.seatNumber.startsWith("R")
-              )
-              .map((seat) => (
-                <div
-                  key={seat.seatId}
-                  className={`seat ${seat.status.toLowerCase()} ${
-                    selectedSeats.includes(seat.seatId)
-                      ? "selected"
-                      : ""
-                  }`}
-                  onClick={() => toggleSeat(seat)}
-                >
-                  {seat.seatNumber}
+                <div className="sl-summary__route">
+                  <MapPin size={14} strokeWidth={2} aria-hidden="true" />
+                  {bus?.source} <span className="sl-summary__arrow">→</span> {bus?.destination}
                 </div>
-              ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4">
-        <h5>Center Seats</h5>
-
-        <div className="seat-grid">
-          {bus?.seats
-            ?.filter((seat) => !seat.bookable)
-            .map((seat) => (
-              <div
-                key={seat.seatId}
-                className={`seat ${seat.status.toLowerCase()}`}
-              >
-                {seat.seatNumber}
               </div>
-            ))}
-        </div>
+
+              <div className="sl-summary__times">
+                <div className="sl-summary__timeblock">
+                  <Clock size={14} strokeWidth={2} aria-hidden="true" />
+                  <div>
+                    <span className="sl-summary__timelabel">Departure</span>
+                    <span className="sl-summary__timevalue">
+                      {bus?.departureTime?.replace("T", " ")}
+                    </span>
+                  </div>
+                </div>
+                <div className="sl-summary__timeblock">
+                  <Clock size={14} strokeWidth={2} aria-hidden="true" />
+                  <div>
+                    <span className="sl-summary__timelabel">Arrival</span>
+                    <span className="sl-summary__timevalue">
+                      {bus?.arrivalTime?.replace("T", " ")}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="sl-summary__fare">
+                <span className="sl-summary__farelabel">Fare / seat</span>
+                <span className="sl-summary__fareamount">
+                  <IndianRupee size={16} strokeWidth={2.5} aria-hidden="true" />
+                  {bus?.fare}
+                </span>
+              </div>
+            </div>
+          </Col>
+        </Row>
+
+        {error && (
+          <Row>
+            <Col xs={12}>
+              <div className="sl-alert">
+                <AlertCircle size={16} strokeWidth={2} aria-hidden="true" />
+                {error}
+              </div>
+            </Col>
+          </Row>
+        )}
+
+        <Row className="sl-body">
+          <Col xs={12} lg={7}>
+            <div className="sl-panel">
+              <div className="sl-legend">
+                <span className="sl-legend__item">
+                  <i className="sl-seat sl-seat--available sl-legend__swatch" />
+                  Available
+                </span>
+                <span className="sl-legend__item">
+                  <i className="sl-seat sl-seat--selected sl-legend__swatch" />
+                  Selected
+                </span>
+                <span className="sl-legend__item">
+                  <i className="sl-seat sl-seat--male sl-legend__swatch" />
+                  Male
+                </span>
+                <span className="sl-legend__item">
+                  <i className="sl-seat sl-seat--female sl-legend__swatch" />
+                  Female
+                </span>
+                <span className="sl-legend__item">
+                  <i className="sl-seat sl-seat--booked sl-legend__swatch" />
+                  Booked
+                </span>
+              </div>
+
+              <div className="sl-cabin">
+                <div className="sl-cabin__grid">
+                  <div className="sl-cabin__row sl-cabin__row--driver">
+                    <div className="sl-cabin__pair">
+                      <span className="sl-cabin__wheel" aria-hidden="true">
+                        ◎
+                      </span>
+                    </div>
+                    <div className="sl-cabin__aisle" aria-hidden="true" />
+                    <div className="sl-cabin__pair" />
+                  </div>
+
+                  {rowCount === 0 ? (
+                    <p className="sl-cabin__empty">No seats</p>
+                  ) : (
+                    Array.from({ length: rowCount }).map((_, i) => (
+                      <div className="sl-cabin__row" key={i}>
+                        <div className="sl-cabin__pair">
+                          {(leftRows[i] || []).map(renderSeat)}
+                        </div>
+                        <div className="sl-cabin__aisle" aria-hidden="true" />
+                        <div className="sl-cabin__pair">
+                          {(rightRows[i] || []).map(renderSeat)}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {centerSeats.length > 0 && (
+                  <div className="sl-cabin__center">
+                    <span className="sl-cabin__blocklabel">Other Seats</span>
+                    <div className="sl-seat-grid sl-seat-grid--center">
+                      {centerSeats.map((seat) => (
+                        <div
+                          key={seat.seatId}
+                          className={`sl-seat ${getSeatStatusClass(seat)} sl-seat--static`}
+                        >
+                          {seat.seatNumber}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </Col>
+
+          <Col xs={12} lg={5}>
+            <div className="sl-panel sl-points">
+              <div className="sl-points__tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "boarding"}
+                  className={`sl-points__tab ${activeTab === "boarding" ? "is-active" : ""}`}
+                  onClick={() => setActiveTab("boarding")}
+                >
+                  Boarding Point
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "dropping"}
+                  className={`sl-points__tab ${activeTab === "dropping" ? "is-active" : ""}`}
+                  onClick={() => setActiveTab("dropping")}
+                >
+                  Dropping Point
+                </button>
+              </div>
+
+              <div className="sl-points__body">
+                {activeTab === "boarding"
+                  ? renderPointList(boardingPoints, boardingPointId, setBoardingPointId)
+                  : renderPointList(droppingPoints, droppingPointId, setDroppingPointId)}
+              </div>
+            </div>
+          </Col>
+        </Row>
+      </Container>
+
+      <div className="sl-footer">
+        <Container fluid="lg">
+          <div className="sl-footer__inner">
+            <div className="sl-footer__seats">
+              <Armchair size={18} strokeWidth={2} aria-hidden="true" />
+              <div>
+                <span className="sl-footer__seatslabel">
+                  {selectedSeats.length === 0
+                    ? "No seats selected"
+                    : `${selectedSeats.length} seat${selectedSeats.length > 1 ? "s" : ""} selected`}
+                </span>
+                {selectedSeatNumbers.length > 0 && (
+                  <span className="sl-footer__seatnumbers">
+                    {selectedSeatNumbers.join(", ")}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="sl-footer__fare">
+              <span className="sl-footer__faretotal">
+                <IndianRupee size={18} strokeWidth={2.5} aria-hidden="true" />
+                {totalFare}
+              </span>
+              <button
+                type="button"
+                className="sl-footer__button"
+                disabled={selectedSeats.length === 0}
+                onClick={handleProceed}
+              >
+                Proceed to Payment
+              </button>
+            </div>
+          </div>
+        </Container>
       </div>
-
-      <div className="row mt-4">
-        <div className="col-md-6">
-          <label className="form-label">Boarding Point</label>
-
-          <select
-            className="form-select"
-            value={boardingPointId}
-            onChange={(e) => setBoardingPointId(e.target.value)}
-          >
-            <option value="">Select Boarding Point</option>
-
-            {boardingPoints.map((point) => (
-              <option key={point.id} value={point.id}>
-                {point.pointName}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="col-md-6">
-          <label className="form-label">Dropping Point</label>
-
-          <select
-            className="form-select"
-            value={droppingPointId}
-            onChange={(e) => setDroppingPointId(e.target.value)}
-          >
-            <option value="">Select Dropping Point</option>
-
-            {droppingPoints.map((point) => (
-              <option key={point.id} value={point.id}>
-                {point.pointName}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <div className="mt-4">
-        <strong>Selected Seats :</strong>{" "}
-
-        {selectedSeats.length === 0
-          ? "None"
-          : bus?.seats
-              ?.filter((seat) => selectedSeats.includes(seat.seatId))
-              .map((seat) => seat.seatNumber)
-              .join(", ")}
-      </div>
-
-      <div className="mt-4">
-        <button
-          className="btn btn-primary btn-lg"
-          disabled={selectedSeats.length === 0}
-          onClick={handleProceed}
-        >
-          Proceed To Payment (₹
-          {selectedSeats.length * (bus?.fare || 0)})
-        </button>
-      </div>
-    </div>
+    </section>
   );
 };
 
