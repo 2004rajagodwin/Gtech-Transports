@@ -1,0 +1,44 @@
+.my-bookings-page {
+  background: #f7f5f0;
+  min-height: 100vh;
+}
+
+.booking-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.booking-tab {
+  border: none;
+  background: #e8e4da;
+  color: #374151;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.booking-tab.is-active {
+  background: #16213e;
+  color: #fff;
+}
+
+.booking-card {
+  border: 1px solid #e7e2d6;
+}
+
+.booking-card__pnr {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.booking-card__route {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.booking-card__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

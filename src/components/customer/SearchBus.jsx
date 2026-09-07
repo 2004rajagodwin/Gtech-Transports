@@ -11,6 +11,7 @@ import {
   Droplets,
 } from "lucide-react";
 import api from "../../api/axiosConfig";
+import CityAutocomplete from "./CityAutocomplete";
 
 import "../css/SearchBus.css";
 
@@ -20,13 +21,7 @@ const SearchBus = () => {
   const [source, setSource] = useState("");
   const [destination, setDestination] = useState("");
   const [date, setDate] = useState(() => toInputDate(new Date()));
-
-  const [sources, setSources] = useState([]);
-  const [destinations, setDestinations] = useState([]);
-
-  const [showSource, setShowSource] = useState(false);
-  const [showDestination, setShowDestination] = useState(false);
-
+  const minDate = toInputDate(new Date());
   const dateInputRef = useRef(null);
 
   const openDatePicker = () => {
@@ -45,28 +40,10 @@ const SearchBus = () => {
   };
 
   useEffect(() => {
-    loadRoutes();
+    api.get("/cities?limit=50").catch(() => {
+      api.get("/routes/sources").catch(() => {});
+    });
   }, []);
-
-  const loadRoutes = async () => {
-    try {
-      const sourceRes = await api.get("/routes/sources");
-      const destinationRes = await api.get("/routes/destinations");
-
-      setSources(sourceRes.data);
-      setDestinations(destinationRes.data);
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const filteredSources = sources.filter((city) =>
-    city.toLowerCase().includes(source.toLowerCase()),
-  );
-
-  const filteredDestinations = destinations.filter((city) =>
-    city.toLowerCase().includes(destination.toLowerCase()),
-  );
 
   function toInputDate(d) {
     const yyyy = d.getFullYear();
@@ -112,21 +89,6 @@ const SearchBus = () => {
     );
   };
 
-  // Selecting a suggestion must happen on mousedown (before the input blurs),
-  // and we must preventDefault so the input never actually loses focus/blur
-  // in the process. This removes the race with the onBlur+setTimeout hide logic.
-  const selectSource = (city) => (e) => {
-    e.preventDefault();
-    setSource(city);
-    setShowSource(false);
-  };
-
-  const selectDestination = (city) => (e) => {
-    e.preventDefault();
-    setDestination(city);
-    setShowDestination(false);
-  };
-
   return (
     <section className="sb-hero">
       <div className="sb-hero__scrim" />
@@ -165,37 +127,13 @@ const SearchBus = () => {
       <form className="sb-searchbar" onSubmit={handleSearch} autoComplete="off">
         <div className="sb-field sb-field--from">
           <Bus className="sb-field__icon" size={20} strokeWidth={2} aria-hidden="true" />
-          <div className="sb-field__inner">
-            <label className="sb-field__label" htmlFor="sb-source">
-              From
-            </label>
-            <input
-              id="sb-source"
-              type="text"
-              className="sb-field__input"
-              value={source}
-              placeholder="Enter Source"
-              onFocus={() => setShowSource(true)}
-              onBlur={() => setTimeout(() => setShowSource(false), 200)}
-              onChange={(e) => setSource(e.target.value)}
-              required
-            />
-          </div>
-
-          {showSource && filteredSources.length > 0 && (
-            <div className="sb-suggestions">
-              {filteredSources.map((city) => (
-                <button
-                  type="button"
-                  key={city}
-                  className="sb-suggestions__item"
-                  onMouseDown={selectSource(city)}
-                >
-                  {city}
-                </button>
-              ))}
-            </div>
-          )}
+          <CityAutocomplete
+            id="sb-source"
+            label="From"
+            value={source}
+            onChange={setSource}
+            placeholder="Enter Source"
+          />
         </div>
 
         <button
@@ -209,39 +147,13 @@ const SearchBus = () => {
 
         <div className="sb-field sb-field--to">
           <MapPin className="sb-field__icon" size={20} strokeWidth={2} aria-hidden="true" />
-          <div className="sb-field__inner">
-            <label className="sb-field__label" htmlFor="sb-destination">
-              To
-            </label>
-            <input
-              id="sb-destination"
-              type="text"
-              className="sb-field__input"
-              value={destination}
-              placeholder="Enter Destination"
-              onFocus={() => setShowDestination(true)}
-              onBlur={() =>
-                setTimeout(() => setShowDestination(false), 200)
-              }
-              onChange={(e) => setDestination(e.target.value)}
-              required
-            />
-          </div>
-
-          {showDestination && filteredDestinations.length > 0 && (
-            <div className="sb-suggestions">
-              {filteredDestinations.map((city) => (
-                <button
-                  type="button"
-                  key={city}
-                  className="sb-suggestions__item"
-                  onMouseDown={selectDestination(city)}
-                >
-                  {city}
-                </button>
-              ))}
-            </div>
-          )}
+          <CityAutocomplete
+            id="sb-destination"
+            label="To"
+            value={destination}
+            onChange={setDestination}
+            placeholder="Enter Destination"
+          />
         </div>
 
         <div
@@ -262,6 +174,7 @@ const SearchBus = () => {
             type="date"
             className="sb-field__input sb-field__input--date"
             value={date}
+            min={minDate}
             onChange={(e) => setDate(e.target.value)}
             required
           />

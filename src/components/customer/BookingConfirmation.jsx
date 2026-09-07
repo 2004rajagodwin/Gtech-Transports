@@ -1,203 +1,71 @@
 import { useLocation, Link, Navigate } from "react-router-dom";
+import { Container, Card, Row, Col, Button } from "react-bootstrap";
+
+const formatDateTime = (value) => {
+  if (!value) return "-";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? String(value).replace("T", " ") : d.toLocaleString("en-IN");
+};
 
 const BookingConfirmation = () => {
-
-    const location = useLocation();
-
-    const booking = location.state;
-
-    if (!booking) {
-
-        return <Navigate to="/my-bookings" replace />;
-
-    }
-
-    return (
-
-        <div className="container mt-5">
-
-            <div className="card shadow">
-
-                <div className="card-body">
-
-                    <div className="alert alert-success text-center">
-
-                        <h2>🎉 Booking Confirmed</h2>
-
-                        <p>Your payment was successful.</p>
-
-                    </div>
-
-                    <table className="table table-bordered">
-
-                        <tbody>
-
-                            <tr>
-                                <th width="220">Booking ID</th>
-                                <td>{booking.bookingId || "-"}</td>
-                            </tr>
-
-                            <tr>
-                                <th>Passenger</th>
-                                <td>{booking.passengerName || "-"}</td>
-                            </tr>
-
-                            <tr>
-                                <th>Email</th>
-                                <td>{booking.passengerEmail || "-"}</td>
-                            </tr>
-
-                            <tr>
-                                <th>Status</th>
-                                <td>{booking.status || "-"}</td>
-                            </tr>
-
-                            <tr>
-                                <th>Bus</th>
-                                <td>{booking.busNumber || "-"}</td>
-                            </tr>
-
-                            <tr>
-                                <th>Bus Type</th>
-                                <td>{booking.busType || "-"}</td>
-                            </tr>
-
-                            <tr>
-                                <th>Route</th>
-                                <td>
-
-                                    {booking.source || "-"}
-
-                                    {" → "}
-
-                                    {booking.destination || "-"}
-
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <th>Fare</th>
-                                <td>
-
-                                    ₹{booking.totalAmount || 0}
-
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <th>Departure</th>
-                                <td>
-
-                                    {booking.departureTime
-                                        ? booking.departureTime.replace("T", " ")
-                                        : "-"}
-
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <th>Arrival</th>
-                                <td>
-
-                                    {booking.arrivalTime
-                                        ? booking.arrivalTime.replace("T", " ")
-                                        : "-"}
-
-                                </td>
-                            </tr>
-<tr>
-    <th>Boarding Point</th>
-    <td>{booking.boardingPoint}</td>
-</tr>
-
-<tr>
-    <th>Dropping Point</th>
-    <td>{booking.dropPoint}</td>
-</tr>
-                            <tr>
-
-                                <th>Seats</th>
-
-                                <td>
-
-                                    {booking.seats?.length
-
-                                        ? booking.seats.join(", ")
-
-                                        : "-"}
-
-                                </td>
-
-                            </tr>
-
-                            <tr>
-
-                                <th>Razorpay Order</th>
-
-                                <td>
-
-                                    {booking.razorpayOrderId || "-"}
-
-                                </td>
-
-                            </tr>
-
-                            <tr>
-
-                                <th>Payment ID</th>
-
-                                <td>
-
-                                    {booking.razorpayPaymentId || "-"}
-
-                                </td>
-
-                            </tr>
-
-                            <tr>
-
-                                <th>Booking Time</th>
-
-                                <td>
-
-                                    {booking.bookingTime
-                                        ? booking.bookingTime.replace("T", " ")
-                                        : "-"}
-
-                                </td>
-
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                    <div className="text-center mt-4">
-
-                        <Link
-                            to={`/ticket/${booking.bookingId}`}
-                            className="btn btn-primary me-2"
-                        >
-                            Download Ticket
-                        </Link>
-
-                        <Link
-                            to="/my-bookings"
-                            className="btn btn-secondary"
-                        >
-                            My Bookings
-                        </Link>
-
-                    </div>
-
+  const location = useLocation();
+  const booking = location.state;
+
+  if (!booking) {
+    return <Navigate to="/my-bookings" replace />;
+  }
+
+  return (
+    <Container className="py-5">
+      <Card className="shadow border-0">
+        <Card.Body className="p-4 p-md-5">
+          <div className="text-center mb-4">
+            <div className="display-6 text-success mb-2">Booking Confirmed</div>
+            <p className="text-muted mb-0">Your payment was verified successfully.</p>
+          </div>
+
+          <Row className="g-4">
+            <Col md={6}>
+              <h5>Booking Information</h5>
+              <p><strong>PNR:</strong> {booking.pnr || "Generated"}</p>
+              <p><strong>Reference:</strong> {booking.bookingReference}</p>
+              <p><strong>Status:</strong> {booking.status}</p>
+              <p><strong>Payment:</strong> {booking.paymentStatus}</p>
+            </Col>
+            <Col md={6}>
+              <h5>Journey</h5>
+              <p><strong>Route:</strong> {booking.source} → {booking.destination}</p>
+              <p><strong>Bus:</strong> {booking.busName || booking.busNumber}</p>
+              <p><strong>Departure:</strong> {formatDateTime(booking.departureTime)}</p>
+              <p><strong>Seats:</strong> {booking.seats?.join(", ")}</p>
+            </Col>
+          </Row>
+
+          {booking.passengers?.length > 0 && (
+            <div className="mt-4">
+              <h5>Passengers</h5>
+              {booking.passengers.map((p) => (
+                <div key={p.id} className="border-bottom py-2">
+                  Seat {p.seatNumber}: {p.name} ({p.gender}, {p.age})
                 </div>
-
+              ))}
             </div>
+          )}
 
-        </div>
+          <div className="mt-4">
+            <h5>Amount Paid</h5>
+            <p className="fs-4 fw-bold mb-0">₹{booking.totalAmount}</p>
+          </div>
 
-    );
-
+          <div className="d-flex flex-wrap gap-2 justify-content-center mt-4">
+            <Link to={`/ticket/${booking.bookingId}`} className="btn btn-primary">Download Ticket</Link>
+            <Link to={`/my-bookings/${booking.bookingId}`} className="btn btn-outline-primary">View Details</Link>
+            <Link to="/my-bookings" className="btn btn-outline-secondary">My Bookings</Link>
+          </div>
+        </Card.Body>
+      </Card>
+    </Container>
+  );
 };
 
 export default BookingConfirmation;

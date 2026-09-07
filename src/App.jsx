@@ -9,14 +9,20 @@ import AdminLogin from "./components/auth/AdminLogin";
 import OperatorLogin from "./components/auth/OperatorLogin";
 import Register from "./components/auth/Register";
 import ForgotPassword from "./components/auth/ForgotPassword";
+import GoogleCallback from "./components/auth/GoogleCallback";
+import VerifyEmail from "./components/auth/VerifyEmail";
+import ResetPassword from "./components/auth/ResetPassword";
 
 // ================= Customer =================
 import SearchBus from "./components/customer/SearchBus";
 import BusList from "./components/customer/BusList";
+import BusDetails from "./components/customer/BusDetails";
 import SeatLayout from "./components/customer/SeatLayout";
+import Checkout from "./components/customer/Checkout";
 import Payment from "./components/customer/Payment";
 import BookingConfirmation from "./components/customer/BookingConfirmation";
 import MyBookings from "./components/customer/MyBookings";
+import BookingDetails from "./components/customer/BookingDetails";
 import TicketView from "./components/customer/TicketView";
 
 // ================= Operator =================
@@ -41,12 +47,16 @@ import ScheduleManagement from "./components/admin/ScheduleManagement";
 import BoardingManagement from "./components/admin/BoardingManagement";
 import DroppingManagement from "./components/admin/DroppingManagement";
 import AdminPassengerList from "./components/admin/PassengerList";
+import CouponManagement from "./components/admin/CouponManagement";
+import RefundManagement from "./components/admin/RefundManagement";
+import PaymentManagement from "./components/admin/PaymentManagement";
+import RefundStatus from "./components/customer/RefundStatus";
 
 function App() {
   const location = useLocation();
 
   const hideNavbar =
-    ["/login", "/admin/login", "/operator/login"].includes(location.pathname) ||
+    ["/login", "/admin/login", "/operator/login", "/register", "/forgot-password", "/reset-password", "/verify-email", "/auth/google/callback"].includes(location.pathname) ||
     location.pathname.startsWith("/admin") ||
     location.pathname.startsWith("/operator");
   return (
@@ -71,13 +81,30 @@ function App() {
 
           <Route path="/forgot-password" element={<ForgotPassword />} />
 
+          <Route path="/reset-password" element={<ResetPassword />} />
+
+          <Route path="/verify-email" element={<VerifyEmail />} />
+
+          <Route path="/auth/google/callback" element={<GoogleCallback />} />
+
           {/* ================= Customer ================= */}
 
           <Route path="/search" element={<SearchBus />} />
 
           <Route path="/bus-list" element={<BusList />} />
 
+          <Route path="/bus/:id" element={<BusDetails />} />
+
           <Route path="/select-seats/:scheduleId" element={<SeatLayout />} />
+
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute role="CUSTOMER">
+                <Checkout />
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/payment"
@@ -93,6 +120,24 @@ function App() {
             element={
               <ProtectedRoute role="CUSTOMER">
                 <BookingConfirmation />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/my-bookings/:bookingId/refund"
+            element={
+              <ProtectedRoute role="CUSTOMER">
+                <RefundStatus />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/my-bookings/:bookingId"
+            element={
+              <ProtectedRoute role="CUSTOMER">
+                <BookingDetails />
               </ProtectedRoute>
             }
           />
@@ -278,6 +323,39 @@ function App() {
               <ProtectedRoute role="ADMIN">
                 <AdminLayout>
                   <DroppingManagement />
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/coupons"
+            element={
+              <ProtectedRoute role="ADMIN">
+                <AdminLayout>
+                  <CouponManagement />
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/refunds"
+            element={
+              <ProtectedRoute role="ADMIN">
+                <AdminLayout>
+                  <RefundManagement />
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/payments"
+            element={
+              <ProtectedRoute role="ADMIN">
+                <AdminLayout>
+                  <PaymentManagement />
                 </AdminLayout>
               </ProtectedRoute>
             }

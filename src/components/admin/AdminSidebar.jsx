@@ -41,6 +41,10 @@ const AdminSidebar = () => {
   Passenger List
 </NavLink>
 
+      <NavLink to="/admin/coupons">Coupons</NavLink>
+      <NavLink to="/admin/refunds">Refunds</NavLink>
+      <NavLink to="/admin/payments">Payments</NavLink>
+
       <NavLink to="/admin/reports">
         Reports
       </NavLink>

@@ -58,7 +58,7 @@ const SeatLayout = () => {
       .catch(() => console.log("Failed to load dropping points"));
   }, [bus]);
 
-  // Restore selected seats after login
+  // Restore selected seats and points after login
   useEffect(() => {
     if (location.state?.seatIds) {
       setSelectedSeats(location.state.seatIds);
@@ -68,7 +68,59 @@ const SeatLayout = () => {
         setSelectedSeats(JSON.parse(saved));
       }
     }
+
+    if (location.state?.boardingPointId) {
+      setBoardingPointId(String(location.state.boardingPointId));
+    }
+
+    if (location.state?.droppingPointId) {
+      setDroppingPointId(String(location.state.droppingPointId));
+    }
   }, [location.state]);
+
+  useEffect(() => {
+    if (
+      !loading &&
+      bus &&
+      isAuthenticated &&
+      location.state?.fromLogin &&
+      selectedSeats.length > 0 &&
+      boardingPointId &&
+      droppingPointId
+    ) {
+      const selectedSeatDetails = bus.seats
+        .filter((seat) => selectedSeats.includes(seat.seatId))
+        .map((seat) => ({ seatId: seat.seatId, seatNumber: seat.seatNumber }));
+
+      const boarding = boardingPoints.find((p) => String(p.id) === String(boardingPointId));
+      const dropping = droppingPoints.find((p) => String(p.id) === String(droppingPointId));
+
+      navigate("/checkout", {
+        replace: true,
+        state: {
+          scheduleId: Number(scheduleId),
+          seatDetails: selectedSeatDetails,
+          boardingPointId: Number(boardingPointId),
+          droppingPointId: Number(droppingPointId),
+          boardingPointName: boarding?.pointName,
+          droppingPointName: dropping?.pointName,
+          bus,
+        },
+      });
+    }
+  }, [
+    loading,
+    bus,
+    isAuthenticated,
+    location.state,
+    selectedSeats,
+    boardingPointId,
+    droppingPointId,
+    boardingPoints,
+    droppingPoints,
+    navigate,
+    scheduleId,
+  ]);
 
   const toggleSeat = (seat) => {
     if (seat.status !== "AVAILABLE") return;
@@ -101,32 +153,30 @@ const SeatLayout = () => {
           seatIds: selectedSeats,
           boardingPointId,
           droppingPointId,
+          returnTo: `/select-seats/${scheduleId}`,
         },
       });
-
       return;
     }
 
-    try {
-      setLoading(true);
+    const selectedSeatDetails = bus.seats
+      .filter((seat) => selectedSeats.includes(seat.seatId))
+      .map((seat) => ({ seatId: seat.seatId, seatNumber: seat.seatNumber }));
 
-      const response = await api.post("/booking/initiate", {
+    const boarding = boardingPoints.find((p) => String(p.id) === String(boardingPointId));
+    const dropping = droppingPoints.find((p) => String(p.id) === String(droppingPointId));
+
+    navigate("/checkout", {
+      state: {
         scheduleId: Number(scheduleId),
-        seatIds: selectedSeats,
+        seatDetails: selectedSeatDetails,
         boardingPointId: Number(boardingPointId),
         droppingPointId: Number(droppingPointId),
-      });
-
-      localStorage.removeItem("selectedSeats");
-
-      navigate("/payment", {
-        state: response.data,
-      });
-    } catch (err) {
-      setError(err.response?.data?.message || "Seat booking failed");
-    } finally {
-      setLoading(false);
-    }
+        boardingPointName: boarding?.pointName,
+        droppingPointName: dropping?.pointName,
+        bus,
+      },
+    });
   };
 
   const getSeatStatusClass = (seat) => {
@@ -439,7 +489,7 @@ const SeatLayout = () => {
                 disabled={selectedSeats.length === 0}
                 onClick={handleProceed}
               >
-                Proceed to Payment
+                Proceed to Checkout
               </button>
             </div>
           </div>
